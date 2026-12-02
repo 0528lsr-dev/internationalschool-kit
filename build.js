@@ -58,7 +58,7 @@ function head(S, o) {
 <meta name="naver-site-verification" content="${S.naverVerify}" />` : '') + (S.googleVerify ? `
 <meta name="google-site-verification" content="${S.googleVerify}" />` : '');
   return `<!DOCTYPE html>
-<html lang="ko">
+<html lang="${o.lang || 'ko'}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -71,7 +71,7 @@ ${o.kw ? `<meta name="keywords" content="${esc(o.kw)}" />\n` : ''}${o.noindex ? 
 <meta property="og:title" content="${esc(o.title)}" />
 <meta property="og:description" content="${esc(o.desc)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:locale" content="ko_KR" />
+<meta property="og:locale" content="${o.lang === 'en' ? 'en_US' : 'ko_KR'}" />
 <meta property="og:image" content="${S.siteUrl}/${ogFor(S, o)}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -161,6 +161,7 @@ function foot(S, up) {
         <li><a href="${up}price.html">수강료</a></li>
         <li><a href="${up}choose.html">국제학교 과외 고르는 법</a></li>
         <li><a href="${up}faq.html">자주 묻는 질문</a></li>
+        <li><a href="${up}en.html" hreflang="en">English</a></li>
         <li><a href="${up}winter.html">겨울방학 집중 과외</a></li>
         <li><a href="${up}study.html">유학 프로그램</a></li>
         <li><a href="${up}special.html">국제고·국제중 과외</a></li>
@@ -980,6 +981,85 @@ ${groups.map(([h, list], i) => `<section${i % 2 ? ' class="soft"' : ''}>
   </div>
 </section>`).join('\n')}
 ${formSection(S, 'f_faq', { title: '20분 무료 테스트 수업 신청', lead: '궁금한 점이 남아 있다면 상담 신청을 남겨 주세요. 학교·학년·과목에 맞춰 안내해 드립니다.' })}`);
+}
+/* 영어 소개 페이지 en.html (2026-12-02) — 해외 거주 한국 가정·외국계 학부모가 ChatGPT 등에 영어로 물을 때 인용되도록.
+   사실만: 1:1 화상, 커리큘럼, 과목, 20분 무료 테스트, 공개 수강료. 지어낸 숫자·후기·다른 회사 이름 넣지 않는다. */
+function enPage(S) {
+  const date = '2026-12-02';
+  const telIntl = '+82-' + TEL.replace(/^0/, '');
+  const faq = [
+    ['What is International School Tutor?', `International School Tutor (${S.domain}) is an online 1:1 tutoring service for students at international schools in Korea and abroad. Lessons follow each student's own school curriculum — IB, AP, IGCSE, A-Level or American — and are taught live over video.`],
+    ['Which curricula do you cover?', 'IB (PYP, MYP, DP including IA, EE and TOK guidance), AP, IGCSE, A-Level and American-curriculum schools, plus SAT and international school admission tests (English, math, MAP-style assessments and interviews).'],
+    ['Which subjects can my child study?', 'Math, sciences (physics, chemistry, biology), English (essay writing and literature), humanities (history, economics, psychology and more), coding, second languages and Korean.'],
+    ['We live outside Korea. Can my child still take lessons?', 'Yes. All lessons are live 1:1 online video lessons, so students anywhere in the world can learn with the same tutor. Lesson times are arranged around your time zone.'],
+    ['How much does it cost?', 'Two 60-minute lessons per week cost KRW 432,000 per month, and two 90-minute lessons per week cost KRW 648,000 per month.'],
+    ['Is there a free trial?', 'Yes. Every student can start with a free 20-minute test lesson to check their level and try the tutor and lesson style before enrolling.'],
+    ['Can we change tutors?', 'Yes. If a tutor is not the right fit, we will arrange a different tutor after a short consultation.'],
+    ['Do you write IA or EE assignments for students?', 'No. Tutors help with choosing a topic, structuring and giving feedback on drafts against the IB rubric, but students always write their own work.']
+  ];
+  const who = [
+    ['Korean families abroad', 'Children of expat and overseas-posted families attending international schools in Asia, Europe, the Americas and the Middle East.'],
+    ['International schools in Korea', 'Students at schools in Songdo, Jeju, Seoul, Pangyo and other areas who need help keeping up with their school curriculum.'],
+    ['Moving or returning', 'Students preparing for international school admission or transfer tests, including families returning to Korea.'],
+    ['Exam years', 'IB DP, AP and IGCSE / A-Level candidates who need targeted preparation for internal assessments and external exams.']
+  ];
+  const body = `
+<p><b>International School Tutor (${esc(S.domain)}) provides live 1:1 online tutoring for international school students in Korea and around the world.</b> Each lesson follows the student's own school curriculum — IB, AP, IGCSE, A-Level or American — and is planned around their current coursework, assignments and upcoming tests.</p>
+<h2>Who we help</h2>
+<ul>${who.map(([h, p]) => `<li><b>${h}</b> — ${p}</li>`).join('')}</ul>
+<h2>Curricula and subjects</h2>
+<ul>
+<li><b>IB (PYP · MYP · DP)</b> — rubric-based coursework, HL/SL subjects, IA, EE and TOK guidance.</li>
+<li><b>AP</b> — subject AP exams (May) including free-response (FRQ) practice.</li>
+<li><b>IGCSE · A-Level</b> — exam-board past papers (Cambridge, Edexcel and others).</li>
+<li><b>American curriculum</b> — project- and assignment-based school work, MAP-style assessments, SAT.</li>
+<li><b>Admissions</b> — international school entrance tests (English, math) and interviews.</li>
+</ul>
+<p>Subjects: math, physics, chemistry, biology, English essay and literature, history, economics, psychology, coding, second languages and Korean.</p>
+<h2>How it works</h2>
+<ol>
+<li><b>Tell us about your child</b> — school, grade, curriculum and subject.</li>
+<li><b>Free 20-minute test lesson</b> — we check your child's level and you try the tutor and lesson style.</li>
+<li><b>Regular 1:1 video lessons</b> — scheduled for your time zone and adjusted to school assignments, tests and term reports.</li>
+</ol>
+<h2>Tuition</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>Plan</th><th>Monthly tuition</th></tr></thead><tbody>
+<tr><td>2 lessons per week × 60 minutes</td><td>KRW 432,000</td></tr>
+<tr><td>2 lessons per week × 90 minutes</td><td>KRW 648,000</td></tr>
+</tbody></table></div>
+<p>The first 20-minute test lesson is free. See the <a href="price.html" hreflang="ko">tuition page (Korean)</a>.</p>
+<h2>Frequently asked questions</h2>
+<div class="faq-list">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+<h2>Contact us</h2>
+<div class="hl-box">
+<ul>
+${S.kakao ? `<li><b>KakaoTalk chat:</b> <a href="${S.kakao}" target="_blank" rel="noopener">open chat</a></li>` : ''}
+<li><b>Phone / text:</b> <a href="tel:${telIntl.replace(/-/g, '')}">${telIntl}</a> (Korea)</li>
+<li><b>Application form:</b> the form below (in Korean — English answers are fine).</li>
+</ul>
+</div>
+<p style="margin-top:18px">한국어 안내: <a href="index.html" hreflang="ko">국제학교튜터 홈</a> · <a href="faq.html" hreflang="ko">자주 묻는 질문</a></p>`;
+  return page(S, { path: 'en.html', up: '', active: 'faq', lang: 'en', ld: { '@context': 'https://schema.org', '@graph': [
+      crumbLd(S, [['Home', 'index.html'], ['English', 'en.html']]),
+      { '@type': 'EducationalOrganization', name: 'International School Tutor', alternateName: S.brand, url: abs(S, 'en.html'), telephone: telIntl, inLanguage: ['en', 'ko'],
+        description: 'Live 1:1 online tutoring for international school students in Korea and abroad — IB, AP, IGCSE, A-Level and American curricula.',
+        areaServed: 'Worldwide', knowsAbout: ['IB Diploma', 'IB MYP', 'AP', 'IGCSE', 'A-Level', 'SAT', 'International school admissions'],
+        makesOffer: [['2 lessons/week × 60 min', 432000], ['2 lessons/week × 90 min', 648000]].map(([n, p]) => ({ '@type': 'Offer', name: n, price: p, priceCurrency: 'KRW', description: 'Monthly tuition, live 1:1 online lessons' })) },
+      { '@type': 'WebPage', name: 'International School Tutor — online 1:1 tutoring for international school students', inLanguage: 'en', dateModified: date, url: abs(S, 'en.html') },
+      faqLd(faq)] },
+    title: `Online International School Tutor — IB, AP, IGCSE, A-Level 1:1 Tutoring | ${S.brand}`,
+    desc: 'Live 1:1 online tutoring for international school students in Korea and abroad. IB, AP, IGCSE, A-Level and American curricula. Free 20-minute test lesson, published tuition.' }, `
+<section class="page-hero">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">Home</a> › English</div>
+    <h1>Online tutoring for<br><em>international school students</em></h1>
+    <p class="lead">Live 1:1 video lessons that follow your child's school curriculum — IB, AP, IGCSE, A-Level and American. Anywhere in the world, in your time zone.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap"><article class="article" lang="en">${body}</article></div>
+</section>
+${formSection(S, 'f_en', { title: 'Book a free 20-minute test lesson', lead: 'Leave your school, grade and subject. The form is in Korean, but you can answer in English.' })}`);
 }
 /* 선생님 카드 띠 — 옆으로 넘겨 본다(홈·선생님 페이지 공용, 2026-11-03) */
 /* 카드 모양은 동료 사이트(internationaledu.co.kr)처럼: 위쪽 색 띠 · 이름 · 분야 알약 · 경력 점 목록, 화살표는 아래 가운데 */
@@ -1852,5 +1932,5 @@ ${schoolsH}${examsH}
 ${formSection(S, 'f_spec', { title: `${L.name} 무료 상담 신청`, lead: '전문 선생님이 곧 연락드립니다.' })}`);
 }
 
-module.exports = { winterTopicPage, winterRegionPage, winterRegionFile, WINTER_TOPICS, specialHubPage, specialSchoolPage, SPECIAL, spFile, parentsPage, parentTopicPage, PARENT_TOPICS, winterPage, choosePage, faqPage, studyPage, studyProgramPage, PROGRAMS, hubPage, subjectPage, regionPage, schoolFinderPage, subjectIndexPage, regionsIndexPage, teachersPage, teacherPage, specIndexPage, specPage, FINDER, listPage, postPage, contactPage, pricePage, indexPage, notFoundPage,
+module.exports = { winterTopicPage, winterRegionPage, winterRegionFile, WINTER_TOPICS, specialHubPage, specialSchoolPage, SPECIAL, spFile, parentsPage, parentTopicPage, PARENT_TOPICS, winterPage, choosePage, faqPage, enPage, studyPage, studyProgramPage, PROGRAMS, hubPage, subjectPage, regionPage, schoolFinderPage, subjectIndexPage, regionsIndexPage, teachersPage, teacherPage, specIndexPage, specPage, FINDER, listPage, postPage, contactPage, pricePage, indexPage, notFoundPage,
   hubFile, subFile, regionFile, subjIndexFile, encPath, TODAY, BLOG, ADMISSIONS };

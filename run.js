@@ -511,6 +511,7 @@ function buildSite(S) {
   for (const x of B.SPECIAL) { full && W(path.join(dir, B.spFile(x)), B.specialSchoolPage(S, x)); add('main', B.spFile(x)); }
   W(path.join(dir, 'choose.html'), B.choosePage(S)); add('main', 'choose.html');   /* AI 검색용: 고르는 법·비교 (2026-11-15) */
   W(path.join(dir, 'faq.html'), B.faqPage(S)); add('main', 'faq.html');
+  W(path.join(dir, 'en.html'), B.enPage(S)); add('main', 'en.html');   /* 영어 소개 — 해외 학부모 AI 검색용 (2026-12-02) */
   /* 유학 메뉴 (2026-11-10) — 프로그램은 데이터/study-programs.js */
   W(path.join(dir, 'study.html'), B.studyPage(S)); add('main', 'study.html');
   for (const p of B.PROGRAMS) { W(path.join(dir, 'study', `${p.slug}.html`), B.studyProgramPage(S, p)); add('main', `study/${p.slug}.html`); }
@@ -530,7 +531,7 @@ function buildSite(S) {
   W(path.join(dir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /data/\n\nSitemap: ${S.siteUrl}/sitemap.xml\n` + BUCKETS.map(k => `Sitemap: ${S.siteUrl}/sitemap-${k}.xml\n`).join(''));
   W(path.join(dir, `${S.indexnowKey}.txt`), S.indexnowKey);
   W(path.join(dir, 'llms.txt'), `# ${S.brand}\n\n> ${S.tagline}\n\n- 서비스: ${PROFILES[S.profile].desc}\n- 상담 전화: ${TEL}\n- 국내 국제학교: ${S.siteUrl}/pages/국내국제학교찾기.html\n- 해외 국제학교: ${S.siteUrl}/pages/해외국제학교찾기.html\n- 커리큘럼(IB·AP·IGCSE·A-Level·SAT·입학): ${S.siteUrl}/curriculum/index.html\n- 국제고·국제중 과외: ${S.siteUrl}/special.html
-- 선생님: ${S.siteUrl}/teachers.html\n- 사이트맵: ${S.siteUrl}/sitemap.xml\n`);
+- 선생님: ${S.siteUrl}/teachers.html\n- 과외 고르는 법: ${S.siteUrl}/choose.html\n- 자주 묻는 질문: ${S.siteUrl}/faq.html\n- English (online 1:1 tutoring for international school students, IB·AP·IGCSE·A-Level): ${S.siteUrl}/en.html\n- 사이트맵: ${S.siteUrl}/sitemap.xml\n`);
   W(path.join(dir, 'CLAUDE.md'), claudeMd(S));
   W(path.join(dir, '.gitignore'), 'Thumbs.db\n.DS_Store\n*.log\n');
   W(path.join(dir, '.gitattributes'), '* text=auto eol=lf\n');   // 생성기는 LF 로 쓴다 — autocrlf 경고 5만 줄 방지
