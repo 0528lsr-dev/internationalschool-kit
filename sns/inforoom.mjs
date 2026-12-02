@@ -6,7 +6,7 @@ import path from 'node:path';
 const { TG_TOKEN, TG_CHAT, SENT_LOG = '' } = process.env;
 if (!TG_TOKEN || !TG_CHAT) throw new Error('TG_TOKEN/TG_CHAT 이 없습니다');
 const unx = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-const tag = (s, t) => { const m = s.match(new RegExp('<' + t + '>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?</' + t + '>')); return m ? unx(m[1].trim()) : ''; };
+const tag = (s, t) => { const m = s.match(new RegExp('<' + t + '>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</' + t + '>')); return m ? unx(m[1].trim()) : ''; };
 const xml = await (await fetch('https://internationalschool.kr/rss.xml')).text();
 const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
   .map(m => ({ title: tag(m[1], 'title'), link: tag(m[1], 'link'), desc: tag(m[1], 'description'), date: new Date(tag(m[1], 'pubDate')) }))
