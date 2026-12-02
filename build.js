@@ -1035,7 +1035,7 @@ function enPage(S) {
 <ul>
 ${S.kakao ? `<li><b>KakaoTalk chat:</b> <a href="${S.kakao}" target="_blank" rel="noopener">open chat</a></li>` : ''}
 <li><b>Phone / text:</b> <a href="tel:${telIntl.replace(/-/g, '')}">${telIntl}</a> (Korea)</li>
-<li><b>Application form:</b> the form below (in Korean — English answers are fine).</li>
+<li><b>Application form:</b> the form below. <b>Please write the student's name in Korean (한글, e.g. 김민준).</b> Other answers can be in English.</li>
 </ul>
 </div>
 <p style="margin-top:18px">한국어 안내: <a href="index.html" hreflang="ko">국제학교튜터 홈</a> · <a href="faq.html" hreflang="ko">자주 묻는 질문</a></p>`;
@@ -1059,7 +1059,7 @@ ${S.kakao ? `<li><b>KakaoTalk chat:</b> <a href="${S.kakao}" target="_blank" rel
 <section>
   <div class="wrap"><article class="article" lang="en">${body}</article></div>
 </section>
-${formSection(S, 'f_en', { title: 'Book a free 20-minute test lesson', lead: 'Leave your school, grade and subject. The form is in Korean, but you can answer in English.' })}`);
+${formSection(S, 'f_en', { title: 'Book a free 20-minute test lesson', lead: "Please write the student's name in Korean (한글 이름, e.g. 김민준). School, grade, subject and other answers can be in English." })}`);
 }
 /* 선생님 카드 띠 — 옆으로 넘겨 본다(홈·선생님 페이지 공용, 2026-11-03) */
 /* 카드 모양은 동료 사이트(internationaledu.co.kr)처럼: 위쪽 색 띠 · 이름 · 분야 알약 · 경력 점 목록, 화살표는 아래 가운데 */
