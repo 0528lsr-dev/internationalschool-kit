@@ -1,0 +1,23 @@
+# 카톡 프사 홍보 이미지 → 텔레그램, 매주 월·목 아침 (sns/kakao_poster.py, 2026-12-02)
+name: 카톡 프사 홍보 이미지
+on:
+  schedule:
+    - cron: '30 23 * * 0,3'   # 월·목 08:30 KST
+  workflow_dispatch:
+    inputs:
+      day:
+        description: '날짜(YYYY-MM-DD, 비우면 오늘)'
+        default: ''
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk
+      - run: python sns/kakao_poster.py ${{ github.event.inputs.day }}
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CONTENT_CHAT }}

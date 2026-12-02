@@ -4,3 +4,4 @@ node_modules/
 indexnow.log
 out/
 sns/__pycache__/
+out/
