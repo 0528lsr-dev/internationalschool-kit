@@ -1,0 +1,22 @@
+# 카톡 학부모 정보방에 올릴 오늘의 글 → 텔레그램 "SNS 콘텐츠" 방 (sns/inforoom.mjs, 2026-12-02)
+# 시간은 scheduler.yml(SNS 시간표) 의 room 칸이 정한다.
+name: 카톡 정보방 글 보내기
+on:
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node sns/inforoom.mjs
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CONTENT_CHAT }}
+          SENT_LOG: ${{ vars.ROOM_SENT_LOG }}
+      - name: 보낸 글 기록
+        run: if [ -s "$RUNNER_TEMP/sent_log" ]; then gh variable set ROOM_SENT_LOG --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/sent_log"; fi
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}

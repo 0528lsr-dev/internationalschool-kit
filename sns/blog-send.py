@@ -144,6 +144,9 @@ TITLE_WARN = f'\n⚠ 제목이 {len(title)}자예요. 25자 안으로 줄여서 
 # 블로그 3개 글이 한 방으로 와서 섞이지 않게 시작·끝 구분선 (2026-11-18 — 말트임 글이 국제학교 블로그에 올라간 일)
 BLOG_ID = {'🥤 [자판기 블로그]': '자판기마켓 블로그', '🗣 [말트임 블로그]': '말트임 1:1 회화 블로그'}.get(which, '국제학교·티쳐포유(공부 길잡이) 블로그')
 END_LINE = f'━━━━━━━━━━━━━━\n■■ 【{BLOG_ID}】 글 끝\n━━━━━━━━━━━━━━'
+# 2026-12-02: 국제학교·유학 글 끝에 카톡 학부모 정보방 안내 (공부 길잡이 블로그만)
+if BLOG_ID.startswith('국제학교') and ('국제학교' in body or '유학' in body) and 'glb1sCZi' not in body:
+    body = body.rstrip() + '\n\n💬 국제학교 학부모 정보방 (카톡 오픈채팅)\n입학·IB·AP·주재원 학교 정보를 매일 나눕니다. 이름·연락처 없이 편하게 들어오세요.\nhttps://open.kakao.com/o/glb1sCZi'
 tg('sendMessage', {'chat_id': CHAT, 'text': f'━━━━━━━━━━━━━━\n▶▶ 여기부터 【{BLOG_ID}】에 올릴 글\n━━━━━━━━━━━━━━'})
 tg('sendMessage', {'chat_id': CHAT, 'text': f'{which} 📝 오늘의 네이버 블로그 글 — {title}\n✅ 올릴 블로그: 【 {BLOG_ID} 】\n📂 카테고리: 【 {category} 】{warn}{MALTUIM_WARN}{TITLE_WARN}\n' +
    '① 아래 카드 이미지 저장 → ② 블로그 앱 글쓰기(위 카테고리 선택) → ③ 제목·본문 붙여넣기, [카드 N] 자리에 N번째 사진 넣기 → ④ 태그 넣고 발행'})

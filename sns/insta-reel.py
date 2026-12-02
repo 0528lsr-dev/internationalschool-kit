@@ -207,7 +207,8 @@ caption = '\n'.join([
     '📌 저장해 두고 필요할 때 다시 보세요',
     '💬 궁금한 점은 댓글로 남겨 주세요',
     '', '국제학교 1:1 화상 과외 · 20분 무료 테스트 수업',
-    '👉 프로필 링크에서 신청 (@intlschool_tutor)', '',
+    '👉 프로필 링크에서 신청 (@intlschool_tutor)',
+    '💬 카톡 오픈채팅에서 "국제학교 학부모 정보방" 검색', '',
     style.tags(nxt['link'])])
 open(f'{OUT}/caption.txt', 'w').write(caption)
 
