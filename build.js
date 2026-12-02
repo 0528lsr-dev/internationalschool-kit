@@ -133,6 +133,12 @@ const FC_ICON = {
   test: FC_SVG('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>'),
 };
 
+/* 2026-12-02: 카톡 학부모 정보방(그룹 오픈채팅) — 이름·연락처 없이 바로 들어가게 data-nogate */
+function infoRoomBox(S, compact) {
+  if (!S.kakaoInfo) return '';
+  return `<div class="info-room${compact ? ' compact' : ''}"><div><span class="ir-tag">💬 카카오톡 오픈채팅</span><h3>국제학교 학부모 정보방</h3><p>입학·IB·AP·IGCSE, 해외 주재원 학교 선택 정보를 매일 나눕니다. 이름·연락처 없이 편하게 들어와 질문하세요.</p></div><a class="ir-btn" href="${S.kakaoInfo}" target="_blank" rel="noopener" data-nogate data-way="학부모 정보방">정보방 들어가기 →</a></div>`;
+}
+
 function foot(S, up) {
   const kakao = S.kakao ? `<a href="${S.kakao}" target="_blank" rel="noopener" class="btn btn-kakao">💬 카카오톡</a>` : '';
   return `<footer>
@@ -161,6 +167,7 @@ function foot(S, up) {
         <li><a href="${up}parents.html">국제학교 학부모 영어</a></li>
         <li><a href="${up}blog.html">수업 이야기</a></li>
         <li><a href="${up}admissions.html">유학·입시정보</a></li>
+        ${S.kakaoInfo ? `<li><a href="${S.kakaoInfo}" target="_blank" rel="noopener" data-nogate>💬 학부모 정보방(카톡)</a></li>` : ''}
         <li><a href="${up}contact.html">상담 신청</a></li>
       </ul></div>
     </div>
@@ -1533,6 +1540,7 @@ function postPage(S, kind, p, posts) {
     <div class="article">
       ${p.body.trim()}
       <div class="hl-box">학교·학년·과목을 알려 주시면 아이 기준으로 상담해 드립니다 — 📞 <a href="tel:${TELRAW}"><b>${TEL}</b></a> · <a href="${up}contact.html">온라인 신청</a></div>
+      ${infoRoomBox(S, true)}
       ${others.length ? `<h2>다른 글</h2><ul>${others.map(x => `<li><a href="${x.slug}.html">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
     </div>
   </div>
@@ -1545,6 +1553,7 @@ function contactPage(S) {
     ['📞', '전화 상담', TEL, `tel:${TELRAW}`],
     S.channelKey ? ['💬', '실시간 채팅', '오른쪽 아래 버튼', '#chat'] : null,
     S.kakao ? ['💛', '카카오톡 오픈채팅', '바로 대화', S.kakao] : null,
+    S.kakaoInfo ? ['👥', '학부모 정보방', '카톡 그룹방 · 정보 공유', S.kakaoInfo] : null,
     ['📝', '온라인 신청', '아래 양식', '#apply']
   ].filter(Boolean);
   return page(S, { path: 'contact.html', up: '', active: '', ld: { '@context': 'https://schema.org', '@graph': [crumbLd(S, [['홈', 'index.html'], ['상담 신청', 'contact.html']])] },
@@ -1558,7 +1567,7 @@ function contactPage(S) {
 </section>
 <section>
   <div class="wrap">
-    <div class="contact-ways">${ways.map(([i, h, s, href]) => `<a href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''} data-way="${h}"><b>${i}</b>${h}<span>${esc(s)}</span></a>`).join('')}</div>
+    <div class="contact-ways">${ways.map(([i, h, s, href]) => `<a href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}${href === S.kakaoInfo ? ' data-nogate' : ''} data-way="${h}"><b>${i}</b>${h}<span>${esc(s)}</span></a>`).join('')}</div>
   </div>
 </section>
 ${formSection(S, 'f_contact', {})}`);
@@ -1698,6 +1707,7 @@ function indexPage(S, D, blog) {
     <div class="grid g4">${[['🧑‍🏫', '학부모 상담(PTC)', '선생님 설명을 알아듣고, 아이에 대해 궁금한 점을 영어로 정확히 묻는 연습'], ['✉️', '담임·학교 이메일', '결석·숙제·상담 요청 이메일을 정중하고 자연스럽게 쓰는 법, 실제 메일 첨삭'], ['☕', '학부모 모임·행사', '커피 모닝, 생일 파티, 플레이데이트 약속 등 외국인 학부모와의 스몰토크'], ['🎤', '입학 인터뷰·학교 투어', '부모 인터뷰 질문과 학교 투어 때 물어볼 질문을 미리 준비하고 롤플레이']]
       .map(([ic, h, p], k) => `<a class="card" href="parents/${['ptc', 'email', 'community', 'interview'][k]}.html" style="color:inherit"><span class="ico">${ic}</span><h3>${h}</h3><p>${p}</p></a>`).join('')}</div>
     <p class="center" style="margin-top:22px"><a class="btn btn-primary" href="parents.html">학부모 영어 20분 무료 테스트 수업 →</a></p>`,
+    infoRoom: () => infoRoomBox(S),
     faq: () => `${head('FAQ', '학부모님이 자주 묻는 질문')}
     <div class="faq-list" style="max-width:820px;margin:0 auto">${HOME_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`,
     journal: () => blog.length ? `${head('Journal', '수업 이야기', '', ['blog.html', '글 더 보기'])}
