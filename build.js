@@ -193,7 +193,7 @@ function o_scripts(S, up) {
 const viewsTag = (id, hit) => `<span class="views" data-v="${id}"${hit ? ' data-hit' : ''} hidden>👁 <b></b></span>`;
 /* 줄 앞 공백·빈 줄 제거 — 페이지 5만 장이라 용량이 곧 호스팅 한도(GitHub Pages 1GB)다. <pre>/<textarea> 안에 내용이 없으므로 안전 */
 const slim = html => html.split('\n').map(l => l.replace(/^\s+/, '')).filter(l => l.length).join('\n');
-const page = (S, o, body) => slim(head(S, o) + '\n' + (S.topbar ? `<div class="topbar">${esc(S.topbar)}</div>\n` : '') + nav(S, o.active, o.up) + '\n' + body + '\n' + foot(S, o.up));
+const page = (S, o, body) => slim(head(S, o) + '\n' + (S.topbar ? `<div class="topbar">${esc(S.topbar)}</div>\n` : '') + nav(S, o.active, o.up) + '\n' + body + '\n' + (S.kakaoInfo && o.path !== 'index.html' ? `<section class="ir-sec"><div class="wrap">${infoRoomBox(S, true)}</div></section>\n` : '') + foot(S, o.up));
 
 /* ===== 목록 부품 (2026-10-19 — "학교·동네 리스트가 지저분하다" → 티처스 격자 + 와와 줄 맞춤 + 티칭코칭 지역 상자) ===== */
 /* 학교 칸 격자: 같은 크기 칸에 약칭 + 작은 꼬리말 */
@@ -1620,7 +1620,6 @@ function postPage(S, kind, p, posts) {
     <div class="article">
       ${p.body.trim()}
       <div class="hl-box">학교·학년·과목을 알려 주시면 아이 기준으로 상담해 드립니다 — 📞 <a href="tel:${TELRAW}"><b>${TEL}</b></a> · <a href="${up}contact.html">온라인 신청</a></div>
-      ${infoRoomBox(S, true)}
       ${others.length ? `<h2>다른 글</h2><ul>${others.map(x => `<li><a href="${x.slug}.html">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
     </div>
   </div>
