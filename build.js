@@ -136,7 +136,7 @@ const FC_ICON = {
 /* 2026-12-02: 카톡 학부모 정보방(그룹 오픈채팅) — 이름·연락처 없이 바로 들어가게 data-nogate */
 function infoRoomBox(S, compact) {
   if (!S.kakaoInfo) return '';
-  return `<div class="info-room${compact ? ' compact' : ''}"><div><span class="ir-tag">💬 카카오톡 오픈채팅</span><h3>국제학교 학부모 정보방</h3><p>국제학교 입학·IB·AP·IGCSE·겨울방학 공부까지, 학부모님께 꼭 필요한 정보를 매일 아침 전해 드려요. 같은 고민을 가진 학부모님들과 함께 정보를 나눠 보세요 😊</p></div><a class="ir-btn" href="${S.kakaoInfo}" target="_blank" rel="noopener" data-nogate data-way="학부모 정보방">정보방 들어가기 →</a></div>`;
+  return `<div class="info-room${compact ? ' compact' : ''}"><div><span class="ir-tag">💬 카카오톡 오픈채팅</span><h3>국제학교 학부모 정보방</h3><p>입학·IB·AP·IGCSE·겨울방학 공부 정보를 매일 아침 전해 드려요.<br>같은 고민을 가진 학부모님들과 함께 나눠 보세요 😊</p></div><a class="ir-btn" href="${S.kakaoInfo}" target="_blank" rel="noopener" data-nogate data-way="학부모 정보방">정보방 들어가기 →</a></div>`;
 }
 
 function foot(S, up) {
