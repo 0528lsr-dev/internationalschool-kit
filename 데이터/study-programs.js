@@ -21,7 +21,7 @@ const PROGRAMS = [
     kind: 'camp',
     slug: 'canada-winter-camp-2027',
     date: '2026-11-10',
-    status: '잔여석 소수',
+    status: '모집 종료',
     country: '캐나다',
     school: '캐나다 온타리오 · 나이아가라 / 토론토',
     title: '2027 캐나다 겨울캠프 3주·7주 — 현지 학교 수업 + 미국 아이비리그 탐방',
