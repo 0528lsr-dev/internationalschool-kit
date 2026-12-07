@@ -46,6 +46,7 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CONTENT_CHAT }}
+          TG_TISTORY_CHAT: ${{ secrets.TG_TISTORY_CHAT }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

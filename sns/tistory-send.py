@@ -6,7 +6,8 @@
 import html, json, os, re, sys, urllib.parse, urllib.request
 
 TG = os.environ['TG_TOKEN']
-CHAT = os.environ.get('TG_CHAT') or '-5447586522'
+# 티스토리 글은 전용 방(TG_TISTORY_CHAT, 2026-12-07 사용자 "방 따로") — 아직 없으면 SNS 콘텐츠 방
+CHAT = os.environ.get('TG_TISTORY_CHAT') or os.environ.get('TG_CHAT') or '-5447586522'
 path = os.environ['BLOG_FILE']
 name = os.path.basename(path)[:-3]          # 2026-12-07-a
 day, kind = name[:10], name[11:]
