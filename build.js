@@ -1086,6 +1086,31 @@ function teachersFor(D, s, sub) {
 }
 
 /* ---------- 학교 허브 ---------- */
+/* 학교별 자세한 정보 상자 (2026-12-07 사용자: 학교 하나씩 꾸미기) — 데이터/school-details.js */
+const SCHOOL_DETAILS = (() => { try { return require('./데이터/school-details.js'); } catch (e) { return {}; } })();
+function schoolDetailBlock(s) {
+  const X = SCHOOL_DETAILS[s.sn]; if (!X) return '';
+  const tbl = rows => `<table style="width:100%;border-collapse:collapse;font-size:.95rem">${rows.map(([k, v]) => `<tr><th style="text-align:left;width:120px;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);color:var(--ink-soft);font-weight:700;vertical-align:top">${esc(k)}</th><td style="padding:10px 0;border-bottom:1px solid var(--line)">${esc(v)}</td></tr>`).join('')}</table>`;
+  const sn = s.sn;
+  return `
+<section style="padding-bottom:0">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">School Guide</span><h2>${esc(sn)} 학교 정보 · 학비 · 입학</h2><p class="lead">${esc(X.intro)}</p></div>
+    <div class="grid g2">
+      <div class="card"><h3>1. 학교 기본 정보</h3>${tbl(X.basic)}
+        ${X.divisions ? `<h4 style="margin:18px 0 8px">학교 구성</h4>${tbl(X.divisions)}` : ''}
+        ${X.programs ? `<p class="small" style="margin-top:12px"><b>운영 과정</b> · ${esc(X.programs)}</p>` : ''}</div>
+      <div>
+        ${X.tuition ? `<div class="card"><h3>2. 학비는 얼마나 할까?</h3><p class="small muted">${esc(X.asof)} 기준 · 연간 수업료</p>${tbl(X.tuition.rows)}<p class="small" style="margin-top:10px">${esc(X.tuition.note)}</p></div>` : ''}
+        ${X.admission ? `<div class="card" style="margin-top:18px"><h3>3. 입학은 어떻게 할까?</h3><p class="small muted">${esc(X.admission.year || '')}</p>${tbl(X.admission.rows)}${X.admission.note ? `<p class="small" style="margin-top:10px">${esc(X.admission.note)}</p>` : ''}</div>` : ''}
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px">※ 학비·입학 일정은 해마다 바뀝니다. 위 내용은 ${esc(X.asof)} 학교 안내 기준이며, 지원 전 반드시 <a href="${X.official}" target="_blank" rel="noopener">${esc(sn)} 공식 홈페이지</a>에서 최신 내용을 확인하세요.</p>
+    ${X.map ? `<div class="card" style="margin-top:18px;padding:0;overflow:hidden"><h3 style="padding:18px 20px 0">4. 위치</h3><iframe title="${esc(sn)} 위치" src="https://maps.google.com/maps?q=${encodeURIComponent(X.map)}&hl=ko&z=15&output=embed" style="width:100%;height:320px;border:0;margin-top:12px" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : ''}
+    ${X.needs ? `<div class="card" style="margin-top:18px"><h3>5. ${esc(sn)} 학생에게 필요한 공부</h3><p>${esc(X.needsNote || '')}</p><div class="grid g3" style="margin-top:12px">${X.needs.map(t => `<div style="background:var(--soft,#f6efec);border-radius:12px;padding:12px 14px;font-weight:700">✔ ${esc(t)}</div>`).join('')}</div><p style="margin-top:16px"><a class="btn btn-primary" href="#apply">${esc(sn)} 1:1 과외 상담 · 20분 무료 테스트 수업</a></p></div>` : ''}
+  </div>
+</section>`;
+}
 function hubPage(S, D, s, region) {
   const sn = s.sn, up = '../', abroad = s.t === '해외';
   const t = track(s);
@@ -1121,9 +1146,9 @@ function hubPage(S, D, s, region) {
       <p>화상 수업 선생님 가운데 일부입니다. 전체는 <a href="${up}teachers.html">선생님 페이지</a>에서 과목별로 볼 수 있습니다.</p>
       ${tScroll(show, up)}` : '';
   return page(S, { path: hubFile(s), up, active: 'tutor', ld,
-    title: `${sn} 과외 | ${s.n} ${s.c} 1:1 — ${region.label} · ${S.brand}`,
+    title: SCHOOL_DETAILS[s.sn] ? `${sn} 학비·입학·과외 | ${s.n} ${s.c} 1:1 — ${S.brand}` : `${sn} 과외 | ${s.n} ${s.c} 1:1 — ${region.label} · ${S.brand}`,
     desc: `${sn}(${s.n}, ${s.e}) 과외. ${s.c} 과정에 맞춘 수학·영어·에세이·과학·SAT·입학준비 1:1 수업. ${abroad ? '해외 현지 시차에 맞춘 화상 수업' : '실시간 1:1 화상 수업'}, 무료 상담 ${TEL}.`,
-    kw: kw.join(', ') }, `
+    kw: [...(SCHOOL_DETAILS[s.sn] ? SCHOOL_DETAILS[s.sn].kw : []), ...kw].join(', ') }, `
 <section class="page-hero">
   <div class="wrap">
     <div class="crumb"><a href="${up}index.html">홈</a> › <a href="${FINDER[s.t][0]}.html">${LEVEL[s.t]}</a> › <a href="${regionLink(region.key)}">${esc(region.label)}</a> › ${esc(sn)}</div>
@@ -1131,7 +1156,7 @@ function hubPage(S, D, s, region) {
     <p class="lead">${esc(s.e)} · ${esc(s.area)} · ${esc(s.c)} · ${MODE(s)}</p>
     ${WINTER_ON ? `<div class="ev-banner" style="background:linear-gradient(100deg,#1f3b73,#7a1f3d)"><div><span class="ev-tag" style="color:#7a1f3d">WINTER</span><h3>❄ ${esc(sn)} 겨울방학 단기특강</h3><p>1~2달 동안 지난 학기 빈 곳 메우기 + 다음 학기 선행 · 전 세계 어디서든 1:1 화상</p></div><a class="ev-btn" style="color:#7a1f3d" href="${up}winter/${winterTopicFor(s)}.html">겨울방학 특강 보기 →</a></div>` : ''}
   </div>
-</section>${(() => { const X = NEIS_INTL[s.sn]; if (!X) return '';   /* 국내 국제학교 나이스 기본 정보 (2026-11-19) */
+</section>${schoolDetailBlock(s)}${(() => { const X = NEIS_INTL[s.sn]; if (!X) return '';   /* 국내 국제학교 나이스 기본 정보 (2026-11-19) */
   const rows = [['정식 이름', X.full], ['구분', [X.fond, X.kind].filter(Boolean).join(' · ')], ['주소', X.addr], ['대표 전화', X.tel], ['홈페이지', X.home]].filter(r => r[1]);
   return `
 <section style="padding-bottom:0">
