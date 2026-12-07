@@ -8,6 +8,7 @@ on:
       - 'sns/blog_vending/*.md'
       - 'sns/blog_teacher4u/*.md'
       - 'sns/blog_maltuim/*.md'
+      - 'sns/tistory/*.md'
   workflow_dispatch:
     inputs:
       file:
@@ -34,11 +35,14 @@ jobs:
           EV: ${{ github.event_name }}
         run: |
           if [ -n "$IN" ]; then echo "$IN" > files.txt
-          else git diff --diff-filter=A --name-only "$BEFORE" HEAD -- 'sns/blog/*.md' 'sns/blog_vending/*.md' 'sns/blog_teacher4u/*.md' 'sns/blog_maltuim/*.md' > files.txt 2>/dev/null || true; fi
+          else git diff --diff-filter=A --name-only "$BEFORE" HEAD -- 'sns/blog/*.md' 'sns/blog_vending/*.md' 'sns/blog_teacher4u/*.md' 'sns/blog_maltuim/*.md' 'sns/tistory/*.md' > files.txt 2>/dev/null || true; fi
           # 손으로 실행했는데 파일을 비웠으면 교육 블로그 최근 초안
           if [ "$EV" = workflow_dispatch ] && [ ! -s files.txt ]; then ls sns/blog/*.md | tail -1 > files.txt; fi
           cat files.txt
-      - run: while read f; do BLOG_FILE="$f" python sns/blog-send.py; done < files.txt
+      # 티스토리 공부 길잡이 초안(sns/tistory, 2026-12-07)은 따로 sns/tistory-send.py 로 — 네이버 글 다음에 보낸다
+      - run: |
+          grep -v '^sns/tistory/' files.txt | while read f; do BLOG_FILE="$f" python sns/blog-send.py; done
+          grep '^sns/tistory/' files.txt | sort | while read f; do BLOG_FILE="$f" python sns/tistory-send.py; done
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CONTENT_CHAT }}

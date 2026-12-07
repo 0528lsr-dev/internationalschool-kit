@@ -1,0 +1,121 @@
+"""티스토리 공부 길잡이 블로그 초안 → 텔레그램 (2026-12-07)
+- 13시·15:10 루틴이 네이버 초안과 함께 sns/tistory/<날짜>-a.md / -b.md 를 쓴다(규칙 sns/TISTORY_RULES.md).
+- push 되면 blog-telegram.yml 이 이 스크립트로 네이버 글과 따로 보낸다.
+- 본문은 티스토리 글쓰기 'HTML' 모드에 그대로 붙여넣을 수 있게 HTML 로 바꿔 보낸다(소제목 h2 = 구글 검색용).
+- 네이버 초안과 제목·태그·문장이 겹치면 ⚠ 로 알린다(네이버 유사문서 방지)."""
+import html, json, os, re, sys, urllib.parse, urllib.request
+
+TG = os.environ['TG_TOKEN']
+CHAT = os.environ.get('TG_CHAT') or '-5447586522'
+path = os.environ['BLOG_FILE']
+name = os.path.basename(path)[:-3]          # 2026-12-07-a
+day, kind = name[:10], name[11:]
+BLOG_ID = '티스토리 · 공부 길잡이'
+
+
+def parse(p):
+    t = open(p, encoding='utf-8').read().strip()
+    title = re.match(r'#\s*(.+)', t).group(1).strip()
+    lines = re.sub(r'^#.*\n', '', t, count=1).strip().splitlines()
+    cat = ''
+    if lines and lines[0].startswith('카테고리:'):
+        cat = lines[0].split(':', 1)[1].strip()
+        lines = lines[1:]
+    tags = []
+    if lines and lines[-1].startswith('태그:'):
+        tags = [x.strip() for x in lines[-1].split(':', 1)[1].split(',') if x.strip()]
+        lines = lines[:-1]
+    return title, cat, '\n'.join(lines).strip(), tags
+
+
+title, category, body, tags = parse(path)
+
+# ── 경고 ──
+warn = []
+if len(title) > 25:
+    warn.append(f'⚠ 제목이 {len(title)}자예요. 25자 안으로 줄여서 올려 주세요.')
+if '말트임' in body + title or 'seochoedu' in body:
+    warn.append('⚠ "말트임"/seochoedu 가 들어 있어요. 빼고 올려 주세요.')
+    body = re.sub(r'https?://(www\.)?seochoedu\.co\.kr[^\s)]*', 'https://internationalschool.kr/contact.html', body)
+CATS = ['📢 공지·모집', '🏫 국제학교', '👩‍👧 국제학교 학부모 영어', '✈️ 유학·캠프', '📚 중고등 내신·수능',
+        *[f'📚 중고등 내신·수능 > {s}' for s in ('📐 수학', '🔤 영어', '📖 국어', '🔬 과학', '🌏 사회', '🎓 입시정보')]]
+full = next((c for c in CATS if category and c.endswith('> ' + category)), '')
+category = full or category
+if category not in CATS:
+    warn.append(f'⚠ 카테고리 "{category or "없음"}" 는 티스토리 목록에 없어요. 가장 가까운 걸 골라 주세요.')
+# 같은 날 네이버 초안과 비교
+naver = {'a': f'sns/blog/{day}.md', 'b': f'sns/blog_teacher4u/{day}.md'}.get(kind, '')
+if naver and os.path.exists(naver):
+    n_title, _, n_body, n_tags = parse(naver)
+    if n_title.replace(' ', '') == title.replace(' ', ''):
+        warn.append('⚠ 네이버 글과 제목이 같아요. 다르게 바꿔서 올려 주세요.')
+    same = sorted(set(t.replace(' ', '') for t in tags) & set(t.replace(' ', '') for t in n_tags))
+    if same:
+        warn.append('⚠ 네이버 글과 같은 태그: ' + ', '.join(same) + ' — 빼거나 바꿔 주세요.')
+    sent = lambda s: {x.strip() for x in re.split(r'[.!?\n]', re.sub(r'\s+', ' ', s)) if len(x.strip()) >= 25}
+    dup = sent(body) & sent(n_body) - {'안녕하세요, 공부 길잡이입니다 :)'}
+    if len(dup) >= 2:
+        warn.append(f'⚠ 네이버 글과 똑같은 문장이 {len(dup)}개 있어요(유사문서 위험).')
+
+
+# ── 마크다운 → 티스토리 HTML ──
+def inline(s):
+    s = html.escape(s, quote=False)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+    s = re.sub(r'(https?://[^\s<)]+)', r'<a href="\1" target="_blank">\1</a>', s)
+    return s
+
+
+def to_html(md):
+    out = []
+    for block in re.split(r'\n\s*\n', md):
+        ls = [l.rstrip() for l in block.strip().splitlines() if l.strip()]
+        if not ls:
+            continue
+        if ls[0].startswith('### '):
+            out.append(f'<h3>{inline(ls[0][4:])}</h3>'); ls = ls[1:]
+        elif ls[0].startswith('## '):
+            out.append(f'<h2>{inline(ls[0][3:])}</h2>'); ls = ls[1:]
+        if not ls:
+            continue
+        if all(l.lstrip().startswith('|') for l in ls):           # 표
+            rows = [[c.strip() for c in l.strip().strip('|').split('|')] for l in ls if not re.match(r'^\s*\|[\s:|-]+\|\s*$', l)]
+            t = '<table style="border-collapse:collapse;width:100%" border="1">'
+            for i, r in enumerate(rows):
+                tag = 'th' if i == 0 else 'td'
+                t += '<tr>' + ''.join(f'<{tag} style="padding:6px">{inline(c)}</{tag}>' for c in r) + '</tr>'
+            out.append(t + '</table>')
+        elif all(re.match(r'^\s*([-·*]|\d+[.)])\s', l) for l in ls):  # 목록
+            ordered = re.match(r'^\s*\d+[.)]\s', ls[0])
+            items = ''.join(f'<li>{inline(re.sub(r"^\s*([-·*]|\d+[.)])\s+", "", l))}</li>' for l in ls)
+            out.append(f'<ol>{items}</ol>' if ordered else f'<ul>{items}</ul>')
+        else:
+            out.append('<p>' + '<br>'.join(inline(l) for l in ls) + '</p>')
+    return '\n'.join(out)
+
+
+page = to_html(body)
+
+
+def tg(text):
+    data = urllib.parse.urlencode({'chat_id': CHAT, 'text': text, 'disable_web_page_preview': 'true'}).encode()
+    with urllib.request.urlopen(f'https://api.telegram.org/bot{TG}/sendMessage', data, timeout=60) as r:
+        return json.loads(r.read())
+
+
+tg(f'🟧━━━━━━━━━━━━━\n▶▶ 여기부터 【{BLOG_ID}】에 올릴 글\n🟧━━━━━━━━━━━━━')
+tg(f'🟧 [티스토리 · 공부 길잡이] 📝 {title}\n✅ 올릴 곳: mystory79222.tistory.com\n📂 카테고리: 【 {category} 】\n'
+   + ('\n'.join(warn) + '\n' if warn else '')
+   + '① 글쓰기 → ② 오른쪽 위 [기본모드] 를 [HTML] 로 바꾸기 → ③ 제목 붙여넣기, 본문 칸에 아래 HTML 붙여넣기(여러 개면 순서대로 이어서)'
+   + ' → ④ [기본모드]로 돌아와 확인 → ⑤ 카테고리·태그 넣고 [공개] 발행')
+tg(title)
+chunk = ''
+for part in page.split('\n'):
+    if len(chunk) + len(part) + 1 > 3800:
+        tg(chunk.strip()); chunk = ''
+    chunk += part + '\n'
+if chunk.strip():
+    tg(chunk.strip())
+tg('🏷 태그(복사해서 태그 칸에)\n' + ', '.join(t.replace(' ', '') for t in tags))
+tg(f'🟧━━━━━━━━━━━━━\n■■ 【{BLOG_ID}】 글 끝\n🟧━━━━━━━━━━━━━')
+print('티스토리 보냄:', title, '|', category, '|', warn)
