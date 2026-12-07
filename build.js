@@ -1126,6 +1126,9 @@ function hubPage(S, D, s, region) {
     ['수업료는 얼마인가요?', '학년, 과목, 일주일 수업 횟수, 수업 방식에 따라 달라집니다. 상담에서 조건을 확인한 뒤 정확한 금액을 알려 드리고, 그 전까지는 어떤 비용도 들지 않습니다.'],
     ['상담에 비용이 드나요?', `들지 않습니다. ${TEL}로 전화하시거나 아래 신청서를 남겨 주시면 24시간 안에 연락드립니다.`]
   ];
+  /* 2026-12-07 사용자: 학교 페이지 자주 묻는 질문이 별로 → 자세한 정보가 있는 학교는 실제 검색어(학비·입학조건·유치원·편입) 질문을 앞에 */
+  const XD = SCHOOL_DETAILS[s.sn];
+  if (XD && XD.faq) faq.splice(0, faq.length, ...XD.faq, faq[1], faq[4]);
   const ld = { '@context': 'https://schema.org', '@graph': [
     crumbLd(S, [['홈', 'index.html'], [FINDER[s.t][0], FINDER[s.t][1]], [`${sn} 과외`, hubFile(s)]]),
     { '@type': 'Service', serviceType: `${s.n} 1:1 맞춤 과외`, areaServed: region.full, name: `${sn} 과외`, provider: { '@type': 'EducationalOrganization', name: S.brand, url: S.siteUrl + '/', telephone: '+82-' + TELRAW.replace(/^0/, '') } },
@@ -1211,7 +1214,7 @@ ${near.length ? `
       ${cells(near, x => `${x.slug}-과외.html`, '과외')}
       <p class="small"><a href="${regionLink(region.key)}">${esc(region.label)} 국제학교 전체 보기 →</a></p>` : ''}
 
-      <h2>❓ 자주 묻는 질문</h2>
+      <h2>❓ ${XD && XD.faq ? esc(sn) + ' ' : ''}자주 묻는 질문</h2>
       <div class="faq-list">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</div>
 
       <div class="hl-box">💡 <b>${esc(S.brand)}</b>는 ${esc(josa(sn, '과', '와'))} 같은 국내·해외 국제학교 학생을 학교별로 1:1 과외에 연결해 드립니다. 상담 비용은 없습니다 — 📞 <a href="tel:${TELRAW}"><b>${TEL}</b></a></div>
