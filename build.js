@@ -1096,6 +1096,7 @@ function schoolDetailBlock(s) {
 <section style="padding-bottom:0">
   <div class="wrap">
     <div class="sec-head"><span class="eyebrow">School Guide</span><h2>${esc(sn)} 학교 정보 · 학비 · 입학</h2><p class="lead">${esc(X.intro)}</p></div>
+    <img src="../img/schools/${encodeURIComponent(sn)}.png" alt="${esc(s.n)} (${esc(s.e)}) 학교 안내 이미지" width="1200" height="630" loading="lazy" style="width:100%;max-width:900px;height:auto;border-radius:18px;display:block;margin:0 0 22px">
     <div class="grid g2">
       <div class="card"><h3>1. 학교 기본 정보</h3>${tbl(X.basic)}
         ${X.divisions ? `<h4 style="margin:18px 0 8px">학교 구성</h4>${tbl(X.divisions)}` : ''}
@@ -1149,7 +1150,7 @@ function hubPage(S, D, s, region) {
       <p>화상 수업 선생님 가운데 일부입니다. 전체는 <a href="${up}teachers.html">선생님 페이지</a>에서 과목별로 볼 수 있습니다.</p>
       ${tScroll(show, up)}` : '';
   return page(S, { path: hubFile(s), up, active: 'tutor', ld,
-    title: SCHOOL_DETAILS[s.sn] ? `${sn} 학비·입학·과외 | ${s.n} ${s.c} 1:1 — ${S.brand}` : `${sn} 과외 | ${s.n} ${s.c} 1:1 — ${region.label} · ${S.brand}`,
+    title: `${sn} 과외 | ${s.n} ${s.c} 1:1 — ${region.label} · ${S.brand}`,
     desc: `${sn}(${s.n}, ${s.e}) 과외. ${s.c} 과정에 맞춘 수학·영어·에세이·과학·SAT·입학준비 1:1 수업. ${abroad ? '해외 현지 시차에 맞춘 화상 수업' : '실시간 1:1 화상 수업'}, 무료 상담 ${TEL}.`,
     kw: [...(SCHOOL_DETAILS[s.sn] ? SCHOOL_DETAILS[s.sn].kw : []), ...kw].join(', ') }, `
 <section class="page-hero">
@@ -1363,7 +1364,7 @@ function schoolFinderPage(S, D, level) {
     <div class="crumb"><a href="${up}index.html">홈</a> › ${lvName} 찾기</div>
     <h1>${lvName} 찾기</h1>
     <p class="lead">${level === '국내' ? '제주영어교육도시·송도·서울·판교 등 국내 국제학교와 외국인학교입니다.' : '한국 학생이 많이 다니는 해외 국제학교와 보딩스쿨입니다.'} 학교 이름을 누르면 과목별 과외 안내로 갑니다.</p>
-    <p class="lead"><b>여기 없는 학교도 수업할 수 있습니다.</b> <a href="${up}contact.html">상담 신청</a>을 남기시거나 <a href="tel:${TELRAW}">${TEL}</a>로 연락 주세요.</p>
+    <p class="lead"><b>검색이 안 되는 학교는 문의 바랍니다.</b> <a href="${up}contact.html">상담 신청</a> 또는 <a href="tel:${TELRAW}">${TEL}</a></p>
     <div class="chips" style="margin-top:16px">${chips}<a class="chip" href="../regions.html">나라·지역으로 찾기</a></div>
     <div class="toolbar"><input class="search" id="q" placeholder="학교·도시 이름 검색 (예: 채드윅, 싱가포르)" data-other="${FINDER[other][0]}.html" data-other-name="${LEVEL[other]}" /><span class="small muted" id="cnt"></span></div>
     ${G.navH}
