@@ -1,7 +1,7 @@
 """티스토리 공부 길잡이 블로그 초안 → 텔레그램 (2026-12-07)
 - 13시·15:10 루틴이 네이버 초안과 함께 sns/tistory/<날짜>-a.md / -b.md 를 쓴다(규칙 sns/TISTORY_RULES.md).
 - push 되면 blog-telegram.yml 이 이 스크립트로 네이버 글과 따로 보낸다.
-- 본문은 티스토리 글쓰기 'HTML' 모드에 그대로 붙여넣을 수 있게 HTML 로 바꿔 보낸다(소제목 h2 = 구글 검색용).
+- 본문은 티스토리 글쓰기 기본모드에 그대로 붙여넣는 일반 글로 보낸다(12-08 HTML→일반 글, 소제목은 ■).
 - 네이버 초안과 제목·태그·문장이 겹치면 ⚠ 로 알린다(네이버 유사문서 방지)."""
 import html, json, os, re, sys, urllib.parse, urllib.request
 
@@ -95,7 +95,33 @@ def to_html(md):
     return '\n'.join(out)
 
 
-page = to_html(body)
+# 2026-12-08 사용자: "중간중간 알파벳 같은 게 왜 있어?" — HTML 코드가 헷갈려서 일반 글(기본모드에 그대로 붙여넣기)로 보낸다
+def to_plain(md):
+    out = []
+    for block in re.split(r'\n\s*\n', md):
+        ls = [l.rstrip() for l in block.strip().splitlines() if l.strip()]
+        if not ls:
+            continue
+        res = []
+        for l in ls:
+            if re.match(r'^\s*\|[\s:|-]+\|\s*$', l):
+                continue
+            if l.lstrip().startswith('|'):
+                cells = [c.strip() for c in l.strip().strip('|').split('|')]
+                res.append('· ' + cells[0] + ' : ' + ' / '.join(cells[1:]))
+                continue
+            l = re.sub(r'^#{2,3}\s+', '■ ', l)
+            l = re.sub(r'^\s*[-*]\s+', '· ', l)
+            l = l.replace('**', '')
+            res.append(l)
+        # 표 첫 줄(머리글)은 뺀다
+        if ls[0].lstrip().startswith('|') and len(res) > 1:
+            res = res[1:]
+        out.append('\n'.join(res))
+    return '\n\n'.join(out)
+
+
+page = to_plain(body)
 
 
 def tg(text):
@@ -107,8 +133,7 @@ def tg(text):
 tg(f'🟧━━━━━━━━━━━━━\n▶▶ 여기부터 【{BLOG_ID}】에 올릴 글\n🟧━━━━━━━━━━━━━')
 tg(f'🟧 [티스토리 · 공부 길잡이] 📝 {title}\n✅ 올릴 곳: mystory79222.tistory.com\n📂 카테고리: 【 {category} 】\n'
    + ('\n'.join(warn) + '\n' if warn else '')
-   + '① 글쓰기 → ② 오른쪽 위 [기본모드] 를 [HTML] 로 바꾸기 → ③ 제목 붙여넣기, 본문 칸에 아래 HTML 붙여넣기(여러 개면 순서대로 이어서)'
-   + ' → ④ [기본모드]로 돌아와 확인 → ⑤ 카테고리·태그 넣고 [공개] 발행')
+   + '① 글쓰기 → ② 제목 붙여넣기 → ③ 본문 붙여넣기(여러 개면 순서대로 이어서) → ④ ■ 로 시작하는 줄은 [제목2]로 바꾸면 더 좋아요(안 해도 됨) → ⑤ 카테고리·태그 넣고 [공개] 발행')
 tg(title)
 chunk = ''
 for part in page.split('\n'):
