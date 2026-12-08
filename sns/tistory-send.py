@@ -123,6 +123,16 @@ def to_plain(md):
 
 page = to_plain(body)
 
+# 카드 사진 (2026-12-08 사용자: "사진이 없는데?") — 네이버와 같은 카드 장치로 티스토리 글 내용에 맞춰 새로 만든다(글이 달라서 그림도 다름)
+cards = []
+try:
+    os.environ['CLIP'] = '0'
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import blog_cards
+    page, cards = blog_cards.make(title, page, 'out/tistory_cards', category)
+except Exception as e:
+    print('카드 실패(글만 보냄):', e)
+
 
 def tg(text):
     data = urllib.parse.urlencode({'chat_id': CHAT, 'text': text, 'disable_web_page_preview': 'true'}).encode()
@@ -133,7 +143,7 @@ def tg(text):
 tg(f'🟧━━━━━━━━━━━━━\n▶▶ 여기부터 【{BLOG_ID}】에 올릴 글\n🟧━━━━━━━━━━━━━')
 tg(f'🟧 [티스토리 · 공부 길잡이] 📝 {title}\n✅ 올릴 곳: mystory79222.tistory.com\n📂 카테고리: 【 {category} 】\n'
    + ('\n'.join(warn) + '\n' if warn else '')
-   + '① 글쓰기 → ② 제목 붙여넣기 → ③ 본문 붙여넣기(여러 개면 순서대로 이어서) → ④ ■ 로 시작하는 줄은 [제목2]로 바꾸면 더 좋아요(안 해도 됨) → ⑤ 카테고리·태그 넣고 [공개] 발행')
+   + '① 아래 카드 사진 저장 → ② 글쓰기, 제목·본문 붙여넣기(여러 개면 순서대로) → ③ [카드 N] 자리에 N번째 사진 넣기 → ④ ■ 로 시작하는 줄은 [제목2]로 바꾸면 더 좋아요(안 해도 됨) → ⑤ 카테고리·태그 넣고 [공개] 발행')
 tg(title)
 chunk = ''
 for part in page.split('\n'):
@@ -142,6 +152,20 @@ for part in page.split('\n'):
     chunk += part + '\n'
 if chunk.strip():
     tg(chunk.strip())
+if cards:
+    CRLF = '\r\n'
+    b = '----tcards'
+    media, parts = [], []
+    for k, pth in enumerate(cards, 1):
+        media.append({'type': 'photo', 'media': f'attach://c{k}', **({'caption': f'【{BLOG_ID}】 카드 1~{len(cards)} (순서대로)'} if k == 1 else {})})
+        parts.append((f'--{b}{CRLF}Content-Disposition: form-data; name="c{k}"; filename="{k}.jpg"{CRLF}Content-Type: image/jpeg{CRLF}{CRLF}').encode()
+                     + open(pth, 'rb').read() + CRLF.encode())
+    head = (f'--{b}{CRLF}Content-Disposition: form-data; name="chat_id"{CRLF}{CRLF}{CHAT}{CRLF}'
+            f'--{b}{CRLF}Content-Disposition: form-data; name="media"{CRLF}{CRLF}{json.dumps(media, ensure_ascii=False)}{CRLF}').encode()
+    req = urllib.request.Request(f'https://api.telegram.org/bot{TG}/sendMediaGroup', head + b''.join(parts) + f'--{b}--{CRLF}'.encode(),
+                                 {'Content-Type': f'multipart/form-data; boundary={b}'})
+    urllib.request.urlopen(req, timeout=120).read()
+    print('카드', len(cards), '장 보냄')
 tg('🏷 태그(복사해서 태그 칸에)\n' + ', '.join(t.replace(' ', '') for t in tags))
 tg(f'🟧━━━━━━━━━━━━━\n■■ 【{BLOG_ID}】 글 끝\n🟧━━━━━━━━━━━━━')
 print('티스토리 보냄:', title, '|', category, '|', warn)
