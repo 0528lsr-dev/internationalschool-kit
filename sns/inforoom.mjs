@@ -3,6 +3,7 @@
    - 사이트 rss.xml 에서 아직 안 보낸 글 중 가장 최근 1편. 보낸 글 주소는 저장소 변수 ROOM_SENT_LOG 에 남긴다. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const { TG_TOKEN, TG_CHAT, SENT_LOG = '' } = process.env;
 if (!TG_TOKEN || !TG_CHAT) throw new Error('TG_TOKEN/TG_CHAT 이 없습니다');
 const unx = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -12,7 +13,24 @@ const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
   .map(m => ({ title: tag(m[1], 'title'), link: tag(m[1], 'link'), desc: tag(m[1], 'description'), date: new Date(tag(m[1], 'pubDate')) }))
   .filter(i => i.link).sort((a, b) => b.date - a.date);
 const sent = SENT_LOG.split('\n').filter(Boolean);
-const next = items.find(i => !sent.includes(i.link));
+/* 2026-12-08 사용자: "특정 한 학교가 아니라 국제학교에 관심 있는 모든 학부모가 볼 정보로" — 학교 이름이 든 글은 건너뛴다 */
+const here = path.dirname(fileURLToPath(import.meta.url));
+const nospace = s => s.replace(/[\s·]/g, '');
+const schoolNames = (() => {
+  const names = new Set();
+  for (const f of ['intl-schools-data.js', 'special-schools.js']) {
+    let t = '';
+    try { t = fs.readFileSync(path.join(here, '..', '데이터', f), 'utf8'); } catch { continue; }
+    for (const m of t.matchAll(/\b(?:n|sn|name):\s*["']([^"']+)["']/g)) { const v = nospace(m[1]); if (v.length >= 3) names.add(v); }
+  }
+  return [...names];
+})();
+const schoolOf = title => {
+  const t = nospace(title);
+  return schoolNames.find(n => t.includes(n)) || (title.match(/[가-힣A-Za-z]{2,}(국제고|국제중|외국인학교)/) || [])[0] || null;
+};
+const general = items.filter(i => { const s = schoolOf(i.title); if (s) console.log('학교 글이라 건너뜀:', s, '|', i.title); return !s; });
+const next = general.find(i => !sent.includes(i.link));
 if (!next) { console.log('보낼 글 없음'); process.exit(0); }
 /* 2026-12-04 사용자: "진짜 유용한 정보 많이, 우리 아이 경우가 궁금하면 1:1 채팅으로" — 소제목마다 핵심 내용까지 넣는다 */
 const strip = h => unx(h.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
