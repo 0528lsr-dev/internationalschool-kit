@@ -1102,8 +1102,8 @@ function schoolDetailBlock(s) {
         ${X.divisions ? `<h4 style="margin:18px 0 8px">학교 구성</h4>${tbl(X.divisions)}` : ''}
         ${X.programs ? `<p class="small" style="margin-top:12px"><b>운영 과정</b> · ${esc(X.programs)}</p>` : ''}</div>
       <div>
-        ${X.tuition ? `<div class="card"><h3>2. 학비는 얼마나 할까?</h3><p class="small muted">${esc(X.asof)} 기준 · 연간 수업료</p>${tbl(X.tuition.rows)}<p class="small" style="margin-top:10px">${esc(X.tuition.note)}</p></div>` : ''}
-        ${X.admission ? `<div class="card" style="margin-top:18px"><h3>3. 입학은 어떻게 할까?</h3><p class="small muted">${esc(X.admission.year || '')}</p>${tbl(X.admission.rows)}${X.admission.note ? `<p class="small" style="margin-top:10px">${esc(X.admission.note)}</p>` : ''}</div>` : ''}
+        ${X.tuition ? `<div class="card"><h3>2. 학비는 얼마나 할까?</h3><p class="small muted">${esc(X.tuition.asof || X.asof)} 기준 · 연간 수업료</p>${tbl(X.tuition.rows)}${X.tuition.note ? `<p class="small" style="margin-top:10px">${esc(X.tuition.note)}</p>` : ''}</div>` : `<div class="card"><h3>2. 학비는 얼마나 할까?</h3><p>학비는 학년마다 다르고 해마다 바뀝니다. 올해 학비는 <a href="${X.official}" target="_blank" rel="noopener">${esc(sn)} 공식 홈페이지</a> 입학 안내(Admissions · Tuition)에서 확인하세요.</p></div>`}
+        ${X.admission ? `<div class="card" style="margin-top:18px"><h3>3. 입학은 어떻게 할까?</h3><p class="small muted">${esc(X.admission.year || '')}</p>${tbl(X.admission.rows)}${X.admission.note ? `<p class="small" style="margin-top:10px">${esc(X.admission.note)}</p>` : ''}</div>` : `<div class="card" style="margin-top:18px"><h3>3. 입학은 어떻게 할까?</h3><p>지원 기간과 평가 방법은 해마다 학교가 공지합니다. <a href="${X.official}" target="_blank" rel="noopener">공식 홈페이지</a>에서 확인하시고, 입학 평가 준비가 궁금하시면 상담으로 물어보세요.</p></div>`}
       </div>
     </div>
     <p class="small muted" style="margin-top:14px">※ 학비·입학 일정은 해마다 바뀝니다. 위 내용은 ${esc(X.asof)} 학교 안내 기준이며, 지원 전 반드시 <a href="${X.official}" target="_blank" rel="noopener">${esc(sn)} 공식 홈페이지</a>에서 최신 내용을 확인하세요.</p>
@@ -1218,7 +1218,7 @@ ${near.length ? `
       <h2>❓ ${XD && XD.faq ? esc(sn) + ' ' : ''}자주 묻는 질문</h2>
       <div class="faq-list">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</div>
 
-      <div class="hl-box">💡 <b>${esc(S.brand)}</b>는 ${esc(josa(sn, '과', '와'))} 같은 국내·해외 국제학교 학생을 학교별로 1:1 과외에 연결해 드립니다. 상담 비용은 없습니다 — 📞 <a href="tel:${TELRAW}"><b>${TEL}</b></a></div>
+      <div class="hl-box">💡 <b>${esc(S.brand)}</b>는 ${esc(josa(sn, '과', '와'))} 같은 국내·해외 국제학교 학생을 학교별 전문 과외 선생님과 1:1로 연결해 드립니다. <b>20분 무료 테스트</b> — 📞 <a href="tel:${TELRAW}"><b>${TEL}</b></a></div>
       <p class="small muted">※ 이 페이지는 ${esc(S.brand)}의 과외 안내이며 ${esc(s.n)}의 공식 페이지가 아닙니다. 입학 자격·일정·학비는 학교 공식 안내로 확인해 주세요.</p>
     </div>
   </div>

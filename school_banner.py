@@ -22,7 +22,9 @@ def school_row(sn):
     m = re.search(r'\{n:"([^"]+)", e:"([^"]+)", sn:"' + re.escape(sn) + r'", r:"([^"]+)", c:"([^"]+)"', schools_js)
     return m.groups() if m else (sn, '', '', '')
 
+SCENE = {'채드윅송도'}   # 실제 정문을 닮게 따로 그린 학교(school_scene_*.py) — 덮어쓰지 않음
 for sn, X in DET.items():
+    if sn in SCENE: continue
     n, e, r, c = school_row(sn)
     im = Image.new('RGB', (W, H))
     px = im.load()
@@ -48,7 +50,9 @@ for sn, X in DET.items():
     f = font('ExtraBold', 74 if len(name) <= 10 else 60)
     d.text((70, 140), name, font=f, fill='white')
     d.text((72, 140 + f.size + 18), e.split(' (')[0] if e else '', font=font('Medium', 32), fill=(230, 220, 235))
-    chips = [x for x in [r, X.get('basic', [[None, None]])[3][1] if len(X.get('basic', [])) > 3 else '', X.get('programs', '').replace('IB 교육과정 ', 'IB ')] if x]
+    grade = next((v for k, v in X.get('basic', []) if any(w in k for w in ('대상', '학년'))), '')
+    prog = (X.get('programs') or c or '').replace('IB 교육과정 ', 'IB ')
+    chips = [x for x in [r, grade, prog if len(prog) <= 34 else c] if x]
     x0, y0 = 70, 330
     for ctext in chips[:3]:
         cf = font('Bold', 28)
