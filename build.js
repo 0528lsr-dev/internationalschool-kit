@@ -197,7 +197,7 @@ const page = (S, o, body) => slim(head(S, o) + '\n' + (S.topbar ? `<div class="t
 
 /* ===== 목록 부품 (2026-10-19 — "학교·동네 리스트가 지저분하다" → 티처스 격자 + 와와 줄 맞춤 + 티칭코칭 지역 상자) ===== */
 /* 학교 칸 격자: 같은 크기 칸에 약칭 + 작은 꼬리말 */
-const cells = (list, hrefOf, tail, cls = '') => `<div class="sgrid${cls}">${list.map(s => `<a href="${hrefOf(s)}" data-e="${esc(s.n + ' ' + (s.e || ''))}"><b>${esc(s.sn)}</b> <span>${esc(tail)}</span></a>`).join('')}</div>`;
+const cells = (list, hrefOf, tail, cls = '') => `<div class="sgrid${cls}">${list.map(s => `<a href="${hrefOf(s)}" data-n="${esc(s.n)}" data-e="${esc(s.n + ' ' + (s.e || ''))}"><b>${esc(s.sn)}</b> <span>${esc(tail)}</span></a>`).join('')}</div>`;
 /* 지역 칸 격자: "상하이 · 6개교" */
 const regionCells = (regions, hrefOf) => `<div class="rgrid">${regions.map(r => `<a href="${hrefOf(r)}"><b>${esc(r.city)}</b></a>`).join('')}</div>`;
 const bySido = (D, items) => { const m = new Map(); for (const x of items) { if (!m.has(x.sido)) m.set(x.sido, []); m.get(x.sido).push(x); } return D.SIDO_ORDER.filter(k => m.has(k)).map(k => [k, m.get(k)]); };
