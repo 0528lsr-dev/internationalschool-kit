@@ -121,7 +121,24 @@ def to_plain(md):
     return '\n\n'.join(out)
 
 
-page = to_plain(body)
+# 2026-12-16 사용자: "엔터 넘어가는 곳 가독성 좋게" — 긴 문단은 한 문장씩 줄 바꾸고 2문장마다 한 줄 띄운다(휴대폰에서 덜 빽빽하게)
+SENT_END = re.compile(r'(?<=[.!?])\s+(?=[^\s.!?])|(?<=:\))\s+|(?<=😊)\s+|(?<=\^\^)\s+')
+
+
+def airy(text):
+    out = []
+    for para in text.split('\n\n'):
+        one_line = '\n' not in para
+        prose = not re.match(r'^(■|·|👉|\d+[.)]|\[카드|https?://)', para.strip())
+        if one_line and prose and len(para) > 60:
+            sents = [x.strip() for x in SENT_END.split(para.strip()) if x.strip()]
+            out.extend('\n'.join(sents[i:i + 2]) for i in range(0, len(sents), 2))
+        else:
+            out.append(para)
+    return '\n\n'.join(out)
+
+
+page = airy(to_plain(body))
 
 # 카드 사진 (2026-12-08 사용자: "사진이 없는데?") — 네이버와 같은 카드 장치로 티스토리 글 내용에 맞춰 새로 만든다(글이 달라서 그림도 다름)
 cards = []
