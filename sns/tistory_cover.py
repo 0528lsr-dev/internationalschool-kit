@@ -30,14 +30,24 @@ def make(category, title, out_path):
     im = Image.alpha_composite(im.convert('RGBA'), glow.filter(ImageFilter.GaussianBlur(45))).convert('RGB')
     d = ImageDraw.Draw(im)
 
-    # 위: 블로그 이름 + 카테고리 (띠 위쪽)
-    f = blog_cards.font('Bold', 34)
     import re
     cat = re.sub(r'^[^0-9A-Za-z가-힣]+', '', (category or '').split('>')[-1].strip())   # 이모지는 글꼴에 없어 네모로 깨짐
+    # 위: 블로그 이름·카테고리 띠 + 무료 테스트수업·전화번호 (12-16 사용자: "무료수업이랑 번호 넣어줘")
+    f = blog_cards.font('Bold', 30)
     top = '공부 길잡이' + (f'  ·  {cat}' if cat else '')
     tw = d.textlength(top, font=f)
-    d.rounded_rectangle(((W - tw) / 2 - 28, 70, (W + tw) / 2 + 28, 130), 30, fill=acc)
-    d.text(((W - tw) / 2, 80), top, font=f, fill=dark)
+    d.rounded_rectangle(((W - tw) / 2 - 24, 36, (W + tw) / 2 + 24, 88), 26, fill=soft)
+    d.text(((W - tw) / 2, 44), top, font=f, fill=dark)
+    # 문구는 사용자가 정한 그대로 '무료 테스트수업' + 번호, 정사각 썸네일 폭(840px) 안에 들어가게 글씨 크기를 맞춘다
+    t1, t2 = '무료 테스트수업', '   010-5577-3067'
+    for size in (54, 50, 46, 42):
+        fo = blog_cards.font('ExtraBold', size)
+        w1, w2 = d.textlength(t1, font=fo), d.textlength(t2, font=fo)
+        if w1 + w2 <= SAFE_X1 - SAFE_X0 - 20:
+            break
+    x = (W - w1 - w2) / 2
+    d.text((x, 112), t1, font=fo, fill=acc)
+    d.text((x + w1, 112), t2, font=fo, fill='white')
 
     # 아래: 제목 (띠 아래, 정사각 안) — 2줄까지, 길면 글씨를 줄인다
     for size in (72, 64, 56, 50):
