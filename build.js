@@ -1088,6 +1088,7 @@ function teachersFor(D, s, sub) {
 /* ---------- 학교 허브 ---------- */
 /* 학교별 자세한 정보 상자 (2026-12-07 사용자: 학교 하나씩 꾸미기) — 데이터/school-details.js */
 const SCHOOL_DETAILS = (() => { try { return require('./데이터/school-details.js'); } catch (e) { return {}; } })();
+const SCHOOL_PHOTOS = (() => { try { return require('./데이터/school-photos.js'); } catch (e) { return {}; } })();
 function schoolDetailBlock(s) {
   const X = SCHOOL_DETAILS[s.sn]; if (!X) return '';
   const tbl = rows => `<table style="width:100%;border-collapse:collapse;font-size:.95rem">${rows.map(([k, v]) => `<tr><th style="text-align:left;width:120px;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);color:var(--ink-soft);font-weight:700;vertical-align:top">${esc(k)}</th><td style="padding:10px 0;border-bottom:1px solid var(--line)">${esc(v)}</td></tr>`).join('')}</table>`;
@@ -1096,7 +1097,7 @@ function schoolDetailBlock(s) {
 <section style="padding-bottom:0">
   <div class="wrap">
     <div class="sec-head"><span class="eyebrow">School Guide</span><h2>${esc(sn)} 학교 정보 · 학비 · 입학</h2><p class="lead">${esc(X.intro)}</p></div>
-    <img src="../img/schools/${encodeURIComponent(sn)}.png" alt="${esc(s.n)} (${esc(s.e)}) 학교 안내 이미지" width="1200" height="630" loading="lazy" style="width:100%;max-width:900px;height:auto;border-radius:18px;display:block;margin:0 0 22px">
+    <img src="../img/schools/${encodeURIComponent(sn)}.png" alt="${esc(s.n)} (${esc(s.e)}) 학교 안내 이미지" width="1200" height="630" loading="lazy" style="width:100%;max-width:900px;height:auto;border-radius:18px;display:block;margin:0 0 ${SCHOOL_PHOTOS[sn] ? 6 : 22}px">${SCHOOL_PHOTOS[sn] ? `<p class="small muted" style="margin:0 0 22px">사진: <a href="${SCHOOL_PHOTOS[sn].src}" target="_blank" rel="noopener">${esc(SCHOOL_PHOTOS[sn].author)}</a> · <a href="${SCHOOL_PHOTOS[sn].licenseUrl}" target="_blank" rel="noopener">${esc(SCHOOL_PHOTOS[sn].license)}</a> · Wikimedia Commons (이름·안내 글자를 더함)</p>` : ''}
     <div class="grid g2">
       <div class="card"><h3>1. 학교 기본 정보</h3>${tbl(X.basic)}
         ${X.divisions ? `<h4 style="margin:18px 0 8px">학교 구성</h4>${tbl(X.divisions)}` : ''}
@@ -1112,6 +1113,21 @@ function schoolDetailBlock(s) {
   </div>
 </section>`;
 }
+/* 2026-12-16 사용자: "학생만 신청할 수 있나요? 같은 질문은 AI 티 난다 — 학부모가 정말 궁금해할 유익한 질문으로"
+   → 학교 커리큘럼에 맞춘 성적·시험 질문 + 학년 배정·영어 적응·과외 시작 시점 (사실만, 숫자는 커리큘럼 공통 규칙만) */
+function curFaq(s) {
+  const sn = s.sn, c = s.c || '';
+  if (/IB/.test(c) && !/IGCSE/.test(c)) return [`${sn} IB 점수는 어떻게 나오나요?`, 'IB 디플로마(DP, 고등 마지막 2년)는 6과목을 각각 1~7점으로 매기고, 소논문(EE)과 지식론(TOK)으로 최대 3점을 더해 45점 만점입니다. 과목 점수는 학교 안에서 하는 평가(IA)와 마지막 해에 보는 시험을 합쳐 정해집니다. 그 아래 MYP·PYP는 시험보다 과제·발표 비중이 커서, 영어로 생각을 정리해 쓰는 힘이 성적을 좌우합니다.'];
+  if (/IGCSE/.test(c)) return [`${sn} IGCSE·IB 시험은 언제 보나요?`, 'IGCSE는 보통 Year 10~11 두 해 동안 공부하고 마지막에 과목별 시험을 봅니다. 등급은 9~1 또는 A*~G로 나오고, 이 결과가 다음 과정(IB 디플로마 등) 과목 선택에 영향을 줍니다. IB 디플로마는 6과목을 1~7점으로 매기고 EE·TOK 3점을 더해 45점 만점입니다.'];
+  if (/AP/.test(c)) return [`${sn} AP 과목은 언제 어떻게 시험 보나요?`, 'AP 시험은 매년 5월에 과목별로 보고 1~5점으로 나옵니다. 보통 고학년(G10~G12)에 듣고, 대학에 따라 학점으로 인정받거나 지원서에서 실력을 보여 주는 자료가 됩니다. 학교 성적(GPA)은 AP 시험과 별개로 평소 숙제·퀴즈·시험으로 매겨집니다.'];
+  return [`${sn} 성적은 어떻게 매겨지나요?`, '미국식 학교는 한 번의 시험보다 숙제, 퀴즈, 프로젝트, 수업 참여, 시험을 모두 합쳐 성적(GPA)을 냅니다. 과제를 빠짐없이 제때 내는 습관이 성적에 크게 영향을 줍니다. 학교에 따라 MAP 같은 시험으로 학년 수준을 따로 확인합니다.'];
+}
+const PARENT_FAQ = {
+  grade: ['한국 학교에 다니다 옮기면 몇 학년으로 들어가나요?', '대부분 국제학교는 학년을 생년월일과 학교가 정한 기준 날짜로 정합니다. 그래서 한국 학년과 같지 않고 1년쯤 차이가 날 수 있습니다. 새 학년은 보통 8~9월에 시작합니다. 정확한 학년은 입학처에 생년월일로 먼저 문의하세요.'],
+  english: ['영어가 부족한데 들어가서 수업을 따라갈 수 있을까요?', '처음 몇 달은 말하기보다 읽기·쓰기에서 막히는 경우가 많습니다. 과학·수학·사회마다 쓰는 영어 단어가 따로 있기 때문입니다. 학교에 영어 지원 수업(EAL·ELL)이 있는지 먼저 확인하고, 부족한 부분은 과목 영어 위주로 미리 채워 두면 적응이 훨씬 빨라집니다.'],
+  when: ['과외는 언제 시작하는 게 좋나요?', '입학 시험이 있다면 시험 2~3달 전, 재학생이라면 성적표나 선생님 코멘트에 같은 지적이 두 번 나왔을 때가 좋은 시점입니다. 학기 중간보다 방학에 빈 곳을 메우면 다음 학기가 편해집니다. 20분 무료 테스트 수업으로 지금 수준부터 확인해 보셔도 됩니다.'],
+  fee: ['수업료는 얼마인가요?', `학년, 과목, 일주일 수업 횟수에 따라 다릅니다. 상담에서 아이 상황을 듣고 정확한 금액을 알려 드리며, 상담과 20분 테스트 수업은 무료입니다. 📞 ${TEL}`]
+};
 function hubPage(S, D, s, region) {
   const sn = s.sn, up = '../', abroad = s.t === '해외';
   const t = track(s);
@@ -1121,15 +1137,16 @@ function hubPage(S, D, s, region) {
   const [g1, g2] = pick(GUIDES, s.slug, 2);
   const kw = [`${sn} 과외`, ...s.subjects.slice(0, 5).map(v => `${sn} ${v}과외`), `${s.n} 과외`, `${s.e.replace(/\s*\(.*\)$/, '')} 과외`, `${region.label} 국제학교 과외`, `${sn} 입학`, `${sn} 화상과외`];
   const faq = [
-    [`${sn} 학생만 신청할 수 있나요?`, `아닙니다. ${s.n} 학생이 쉽게 찾도록 따로 만든 안내일 뿐, ${region.label}의 다른 국제학교나 같은 커리큘럼(${s.c})을 쓰는 학교 학생도 똑같이 수업받을 수 있습니다.`],
-    [abroad ? '해외에 있는데 시차는 어떻게 맞추나요?' : '화상 수업으로도 집중이 잘 되나요?', abroad ? `${region.label} 현지 시간 기준으로 학교가 끝난 뒤나 주말에 맞춥니다. 상담 때 가능한 시간대를 알려 주시면 그 시간에 수업할 수 있는 선생님을 찾습니다.` : '네. 1:1 실시간 수업이라 선생님이 아이 풀이를 화면으로 바로 보며 막힌 곳을 짚어 줍니다. 이동 시간이 없어 학교가 끝난 뒤나 주말에도 부담 없이 수업할 수 있습니다.'],
-    ['선생님은 어떻게 정해지나요?', `학교·학년(Grade)·과목·커리큘럼을 알려 주시면 ${s.c} 과정을 가르쳐 본 선생님 가운데 2~3명을 골라 소개합니다. 첫 수업을 해 보고 맞지 않으면 다른 선생님으로 바꿔 드립니다.`],
-    ['수업료는 얼마인가요?', '학년, 과목, 일주일 수업 횟수, 수업 방식에 따라 달라집니다. 상담에서 조건을 확인한 뒤 정확한 금액을 알려 드리고, 그 전까지는 어떤 비용도 들지 않습니다.'],
-    ['상담에 비용이 드나요?', `들지 않습니다. ${TEL}로 전화하시거나 아래 신청서를 남겨 주시면 24시간 안에 연락드립니다.`]
+    curFaq(s),
+    PARENT_FAQ.grade,
+    PARENT_FAQ.english,
+    PARENT_FAQ.when,
+    ...(abroad ? [[abroad ? '해외에 있는데 시차는 어떻게 맞추나요?' : '화상 수업으로도 집중이 잘 되나요?', abroad ? `${region.label} 현지 시간 기준으로 학교가 끝난 뒤나 주말에 맞춥니다. 상담 때 가능한 시간대를 알려 주시면 그 시간에 수업할 수 있는 선생님을 찾습니다.` : '네. 1:1 실시간 수업이라 선생님이 아이 풀이를 화면으로 바로 보며 막힌 곳을 짚어 줍니다. 이동 시간이 없어 학교가 끝난 뒤나 주말에도 부담 없이 수업할 수 있습니다.']] : []),
+    PARENT_FAQ.fee
   ];
   /* 2026-12-07 사용자: 학교 페이지 자주 묻는 질문이 별로 → 자세한 정보가 있는 학교는 실제 검색어(학비·입학조건·유치원·편입) 질문을 앞에 */
   const XD = SCHOOL_DETAILS[s.sn];
-  if (XD && XD.faq) faq.splice(0, faq.length, ...XD.faq, faq[1], faq[4]);
+  if (XD && XD.faq) faq.splice(0, faq.length, ...XD.faq, curFaq(s), PARENT_FAQ.fee);
   const ld = { '@context': 'https://schema.org', '@graph': [
     crumbLd(S, [['홈', 'index.html'], [FINDER[s.t][0], FINDER[s.t][1]], [`${sn} 과외`, hubFile(s)]]),
     { '@type': 'Service', serviceType: `${s.n} 1:1 맞춤 과외`, areaServed: region.full, name: `${sn} 과외`, provider: { '@type': 'EducationalOrganization', name: S.brand, url: S.siteUrl + '/', telephone: '+82-' + TELRAW.replace(/^0/, '') } },
@@ -1233,9 +1250,9 @@ function subjectPage(S, D, s, sub, region) {
   const others = s.subjects.filter(x => x !== sub).map(x => `<a class="school-item" href="${s.slug}-${x}-과외.html">${SUBJ[x].icon} ${esc(sn)} ${x}과외</a>`).join('\n        ');
   const sameSubjNear = region.schools.filter(x => x !== s && x.subjects.includes(sub)).slice(0, 10);
   const faq = [...K.faq,
-    [`${sn} 학생만 신청할 수 있나요?`, `아닙니다. ${s.n} 학생이 쉽게 찾도록 만든 안내일 뿐, 같은 커리큘럼(${s.c})을 쓰는 다른 학교 학생도 똑같이 수업받을 수 있습니다.`],
+    curFaq(s),
     [`${sn} ${sub} 선생님은 어떻게 정해지나요?`, `학년(Grade), 지금 듣는 과목 이름, 최근 성적표나 과제 피드백을 보고 ${josa(sub, '을', '를')} 가르쳐 본 선생님 2~3명을 골라 소개합니다. 첫 수업 뒤 맞지 않으면 다른 선생님으로 바꿔 드립니다.`],
-    ['상담에 비용이 드나요?', `들지 않습니다. ${TEL}로 전화하시거나 신청서를 남겨 주시면 24시간 안에 연락드립니다.`]];
+    PARENT_FAQ.when];
   /* 과목 페이지가 가장 많다 — JSON-LD 는 빵부스러기만(FAQ 구조화데이터는 허브에만) */
   const ld = { '@context': 'https://schema.org', '@graph': [
     crumbLd(S, [['홈', 'index.html'], [`${sn} 과외`, hubFile(s)], [`${sn} ${sub}과외`, subFile(s, sub)]])] };

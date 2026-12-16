@@ -441,7 +441,7 @@ ${heroCss}
 .cta-band::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 300px at 50% 120%,rgba(${P},.45),transparent 70%)}
 .cta-band .wrap{position:relative}
 .cta-band h2{color:#fff}
-.cta-band .lead{color:rgba(255,255,255,.75)}
+.cta-band .lead{color:rgba(255,255,255,.75);margin:0 auto;max-width:680px;text-wrap:balance}
 .cta-band .btn-primary{background:#fff;color:#111;box-shadow:none}
 .cta-band .btn-ghost{color:#fff;border-color:rgba(255,255,255,.4)}
 

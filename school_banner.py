@@ -2,7 +2,7 @@
 데이터/school-details.js 에 있는 학교마다 1200x630 그림을 만든다 → 출력/internationalschool/img/schools/<sn>.png
 실제 사진이 아니므로 학교 로고·사진은 쓰지 않는다(저작권). 글자와 도형만.
 실행: python school_banner.py  (node 대신 VS Code 내장 node 로 데이터를 JSON 으로 뽑는다)"""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +23,7 @@ def school_row(sn):
     return m.groups() if m else (sn, '', '', '')
 
 SCENE = {'채드윅송도'}   # 실제 정문을 닮게 따로 그린 학교(school_scene_*.py) — 덮어쓰지 않음
+SCENE |= set(re.findall(r"^\s*'([^']+)':", open(os.path.join(HERE, '데이터', 'school-photos.js'), encoding='utf-8').read(), re.M))  # 실제 사진이 있는 학교(school_photo.py)
 for sn, X in DET.items():
     if sn in SCENE: continue
     n, e, r, c = school_row(sn)
