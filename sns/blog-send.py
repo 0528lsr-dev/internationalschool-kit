@@ -58,7 +58,8 @@ from airy import airy   # 줄 나눔은 sns/airy.py (네이버·티스토리 같
 
 body = airy(body)
 if tags:
-    body += '\n\n' + tags
+    # 2026-12-24 사용자: 태그는 '#태그 #태그' 형식으로 (본문 끝에 붙여 넣으면 네이버가 태그로 바로 인식 — 하나하나 안 써도 됨)
+    body += '\n\n' + ' '.join('#' + t.strip().replace(' ', '') for t in tags.replace('태그:', '').split(',') if t.strip())
 
 
 def tg(method, params):
