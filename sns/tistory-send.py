@@ -148,7 +148,20 @@ def tg(text):
 tg(f'🟧━━━━━━━━━━━━━\n▶▶ 여기부터 【{BLOG_ID}】에 올릴 글\n🟧━━━━━━━━━━━━━')
 tg(f'🟧 [티스토리 · 공부 길잡이] 📝 {title}\n✅ 올릴 곳: mystory79222.tistory.com\n📂 카테고리: 【 {category} 】\n'
    + ('\n'.join(warn) + '\n' if warn else '')
-   + '① 아래 카드 사진 저장 → ② 글쓰기, 제목·본문 붙여넣기(여러 개면 순서대로) → ③ [카드 N] 자리에 N번째 사진 넣기 → ④ 📌 대표 이미지를 맨 아래 넣고 클릭 → [대표] → ⑤ ■ 로 시작하는 줄은 [제목2]로 바꾸면 더 좋아요(안 해도 됨) → ⑥ 카테고리·태그 넣고 [공개] 발행')
+   + '① 바로 아래 📌 대표 이미지와 카드 사진 저장 → ② 글쓰기, 제목·본문 붙여넣기(여러 개면 순서대로) → ③ [카드 N] 자리에 N번째 사진 넣기 → ④ 📌 대표 이미지를 맨 아래 넣고 클릭 → [대표] → ⑤ ■ 로 시작하는 줄은 [제목2]로 바꾸면 더 좋아요(안 해도 됨) → ⑥ 카테고리·태그 넣고 [공개] 발행')
+# 대표 이미지(글씨 없는 1600x900) — 2026-12-08 사용자: 글 맨 위 배경에 카드 큰 글씨가 흐리게 비쳐 보임
+# 12-16 사용자: 대표 이미지를 글마다 규격에 맞게 — 위 블로그명·아래 제목, 가운데(글 맨 위 배경 자리)는 무늬만
+# 12-24 사용자: "대표사진 항상 같이 줘야 올리지" — 카드 뒤에 와서 놓치기 쉬워 안내 메시지 바로 다음(맨 앞)으로 옮김
+if True:
+    import tistory_cover
+    cov = tistory_cover.make(category, title, 'out/tistory_cards/cover.jpg')
+    CRLF = '\r\n'; b = '----tcover'
+    cap = f'📌 대표 이미지 ({title}) — 본문 맨 아래에 넣고, 이 사진 클릭 → [대표] 눌러 주세요'
+    data = (f'--{b}{CRLF}Content-Disposition: form-data; name="chat_id"{CRLF}{CRLF}{CHAT}{CRLF}'
+            f'--{b}{CRLF}Content-Disposition: form-data; name="caption"{CRLF}{CRLF}{cap}{CRLF}'
+            f'--{b}{CRLF}Content-Disposition: form-data; name="photo"; filename="cover.jpg"{CRLF}Content-Type: image/jpeg{CRLF}{CRLF}').encode()         + open(cov, 'rb').read() + f'{CRLF}--{b}--{CRLF}'.encode()
+    urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{TG}/sendPhoto', data, {'Content-Type': f'multipart/form-data; boundary={b}'}), timeout=60).read()
+    print('대표 이미지 보냄')
 tg(title)
 chunk = ''
 for part in page.split('\n'):
@@ -171,18 +184,6 @@ if cards:
                                  {'Content-Type': f'multipart/form-data; boundary={b}'})
     urllib.request.urlopen(req, timeout=120).read()
     print('카드', len(cards), '장 보냄')
-# 대표 이미지(글씨 없는 1600x900) — 2026-12-08 사용자: 글 맨 위 배경에 카드 큰 글씨가 흐리게 비쳐 보임
-# 12-16 사용자: 대표 이미지를 글마다 규격에 맞게 — 위 블로그명·아래 제목, 가운데(글 맨 위 배경 자리)는 무늬만
-if True:
-    import tistory_cover
-    cov = tistory_cover.make(category, title, 'out/tistory_cards/cover.jpg')
-    CRLF = '\r\n'; b = '----tcover'
-    cap = '📌 대표 이미지 — 본문 맨 아래에 넣고, 이 사진 클릭 → [대표] 눌러 주세요'
-    data = (f'--{b}{CRLF}Content-Disposition: form-data; name="chat_id"{CRLF}{CRLF}{CHAT}{CRLF}'
-            f'--{b}{CRLF}Content-Disposition: form-data; name="caption"{CRLF}{CRLF}{cap}{CRLF}'
-            f'--{b}{CRLF}Content-Disposition: form-data; name="photo"; filename="cover.jpg"{CRLF}Content-Type: image/jpeg{CRLF}{CRLF}').encode()         + open(cov, 'rb').read() + f'{CRLF}--{b}--{CRLF}'.encode()
-    urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{TG}/sendPhoto', data, {'Content-Type': f'multipart/form-data; boundary={b}'}), timeout=60).read()
-    print('대표 이미지 보냄')
 tg('🏷 태그(복사해서 태그 칸에)\n' + ', '.join(t.replace(' ', '') for t in tags))
 tg(f'🟧━━━━━━━━━━━━━\n■■ 【{BLOG_ID}】 글 끝\n🟧━━━━━━━━━━━━━')
 print('티스토리 보냄:', title, '|', category, '|', warn)
