@@ -168,6 +168,7 @@ function foot(S, up) {
         <li><a href="${up}parents.html">국제학교 학부모 영어</a></li>
         <li><a href="${up}blog.html">수업 이야기</a></li>
         <li><a href="${up}admissions.html">유학·입시정보</a></li>
+        ${S.blog ? `<li><a href="${S.blog}" target="_blank" rel="noopener" data-nogate>📝 공부 길잡이 블로그</a></li>` : ''}
         ${S.kakaoInfo ? `<li><a href="${S.kakaoInfo}" target="_blank" rel="noopener" data-nogate>💬 학부모 정보방(카톡)</a></li>` : ''}
         <li><a href="${up}contact.html">상담 신청</a></li>
       </ul></div>
